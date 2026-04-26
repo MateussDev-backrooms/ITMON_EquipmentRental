@@ -1,0 +1,31 @@
+﻿@model List<User>
+@{
+    ViewData["Title"] = "Manage Users";
+}
+<h2>Manage Users</h2>
+<a href="/Admin" class="btn btn-secondary mb-3">← Back to Dashboard</a>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+            <tr><th>ID</th><th>Username</th><th>Name</th><th>Email</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>@user.Id</td>
+                    <td>@user.Username</td>
+                    <td>@user.Name @user.Surname</td>
+                    <td>@user.Email</td>
+                    <td>
+                        <a href="/Admin/EditUser/@user.Id" class="btn btn-sm btn-primary">Edit</a>
+                        <form method="post" asp-action="DeleteUser" asp-route-id="@user.Id" style="display:inline" onsubmit="return confirm('Delete user @user.Username ?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

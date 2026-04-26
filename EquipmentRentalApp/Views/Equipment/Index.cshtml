@@ -1,0 +1,100 @@
+﻿@model List<Equipment>
+@{
+    ViewData["Title"] = "Equipment";
+    var searchTerm = Context.Request.Query["search"];
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Available Equipment</h1>
+    @if (User.IsInRole("administrator") || ViewBag.IsAdmin == true)
+    {
+        <a href="/Equipment/Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Equipment</a>
+    }
+</div>
+
+<form method="get" class="row g-3 mb-4">
+    <div class="col-sm-8 col-md-6">
+        <input type="text" name="search" class="form-control" placeholder="Search by name..." value="@searchTerm" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-secondary">Search</button>
+        <a href="/Equipment" class="btn btn-outline-secondary">Reset</a>
+    </div>
+</form>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (var item in Model)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                @if (!string.IsNullOrEmpty(item.ImageURL))
+                {
+                    <img src="@item.ImageURL" class="card-img-top" alt="@item.Name" style="height: 180px; object-fit: cover;">
+                }
+                else
+                {
+                    <div class="card-img-top bg-light text-center py-5">📷 No image</div>
+                }
+                <div class="card-body">
+                    <h5 class="card-title">@item.Name</h5>
+                    <p class="card-text text-muted">@item.Description</p>
+                    <p><strong>Available:</strong> @item.AvailableQuantity</p>
+                    <p>
+                        <strong>Condition:</strong>
+                        <span class="badge bg-secondary">@item.Condition</span>
+                    </p>
+                </div>
+                <div class="card-footer bg-transparent">
+                    @if (!User.IsInRole("administrator") && ViewBag.IsAdmin != true)
+                    {
+                        <a href="/Rental/Create" class="btn btn-sm btn-outline-primary">Request</a>
+                    }
+                    @if (User.IsInRole("administrator") || ViewBag.IsAdmin == true)
+                    {
+                        <a href="/Equipment/Edit/@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal" data-id="@item.Id" data-name="@item.Name">Delete</button>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info mt-4">No equipment found.</div>
+}
+
+<!-- Delete confirmation modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete <strong id="deleteItemName"></strong>?
+            </div>
+            <div class="modal-footer">
+                <form method="post" id="deleteForm" asp-action="Delete">
+                    <input type="hidden" name="id" id="deleteItemId" />
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var deleteModal = document.getElementById('deleteModal');
+        deleteModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            var id = button.getAttribute('data-id');
+            var name = button.getAttribute('data-name');
+            document.getElementById('deleteItemId').value = id;
+            document.getElementById('deleteItemName').innerText = name;
+        });
+    </script>
+}

@@ -1,0 +1,80 @@
+﻿@using EquipmentRentalApp.Services.UserServices
+@inject LoggedUserService LoggedUser
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Equipment Rental</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+            .footer {
+                position: fixed;
+                bottom: 0;
+                width: 100%;
+                white-space: nowrap;
+                line-height: 60px;
+            }
+
+            body {
+                margin-bottom: 80px;
+            }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">📦 Equipment Rental</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    @if (LoggedUser.IsLogged)
+                    {
+                        if (LoggedUser.IsAdmin)
+                        {
+                            <li class="nav-item"><a class="nav-link" href="/Admin">Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" href="/Admin/Users">Users</a></li>
+                            <li class="nav-item"><a class="nav-link" href="/Equipment">Equipment</a></li>
+                            <li class="nav-item"><a class="nav-link" href="/Admin/AllRequests">All Requests</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" href="/Equipment">Equipment</a></li>
+                            <li class="nav-item"><a class="nav-link" href="/RentalRequest/Create">New Request</a></li>
+                            <li class="nav-item"><a class="nav-link" href="/RentalRequest/MyRequests">My Requests</a></li>
+                        }
+                    }
+                </ul>
+                <ul class="navbar-nav">
+                    @if (LoggedUser.IsLogged)
+                    {
+                        <li class="nav-item"><span class="navbar-text me-3">Hello, @LoggedUser.User.Name</span></li>
+                        <li class="nav-item"><a class="btn btn-outline-light btn-sm" href="/Account/Logout">Logout</a></li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link" href="/Account/Login">Login</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Account/Register">Register</a></li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-4">
+        @RenderBody()
+    </main>
+
+    <footer class="footer bg-light text-center text-muted">
+        <div class="container">
+            &copy; 2026 Equipment Rental Web App - Made by Matvei Okhrimenko
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

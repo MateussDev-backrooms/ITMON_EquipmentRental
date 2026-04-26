@@ -1,0 +1,77 @@
+﻿@model List<Request>
+@{
+    ViewData["Title"] = "My Requests";
+}
+<h2>My Rental Requests</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">You haven't made any requests yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Period</th>
+                    <th>Items</th>
+                    <th>Comment</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var req in Model)
+                {
+                    <tr>
+                        <td>@req.Id</td>
+                        <td>@req.StartDate.ToString("yyyy-MM-dd") → @req.EndDate.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            @foreach (var item in req.RentalRequestItems)
+                            {
+                                <span class="badge bg-info">@item.EquipmentItem.Name x@item.Quantity</span><br />
+                            }
+                        </td>
+                        <td>@req.Comment</td>
+                        <td>
+                            @if (req.Status == "Pending")
+                            {
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            }
+                            else if (req.Status == "Approved")
+                            {
+                                <span class="badge bg-success">Approved</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Rejected</span>
+                            }
+                        </td>
+                        <td>
+                            @if (req.Status == "Pending")
+                            {
+                                <form method="post" asp-action="Delete" asp-route-id="@req.Id" onsubmit="return confirm('Delete this request?');">
+                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted">No actions</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

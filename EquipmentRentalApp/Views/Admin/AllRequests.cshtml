@@ -1,0 +1,60 @@
+﻿@model List<Request>
+@{
+    ViewData["Title"] = "All Requests";
+}
+<h2>All Rental Requests</h2>
+<a href="/Admin" class="btn btn-secondary mb-3">Back to Dashboard</a>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr><th>ID</th><th>User</th><th>Period</th><th>Items</th><th>Comment</th><th>Status</th><th>Change Status</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var req in Model)
+            {
+                <tr>
+                    <td>@req.Id</td>
+                    <td>@req.User.Username</td>
+                    <td>@req.StartDate.ToShortDateString() → @req.EndDate.ToShortDateString()</td>
+                    <td>
+                        @foreach (var i in req.RentalRequestItems)
+                        {
+                            <span class="badge bg-secondary">@i.EquipmentItem.Name (x@i.Quantity)</span><br />
+                        }
+                    </td>
+                    <td>@req.Comment</td>
+                    <td>
+                        @if (req.Status == "Pending")
+                        {
+                            <span class="badge bg-warning">Pending</span>
+                        }
+                        else if (req.Status == "Approved")
+                        {
+                            <span class="badge bg-success">Approved</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Rejected</span>
+                        }
+                    </td>
+                    <td>
+                        <form method="post" asp-action="ChangeStatus" class="row g-2">
+                            <input type="hidden" name="requestId" value="@req.Id" />
+                            <div class="col-auto">
+                                <select name="status" class="form-select form-select-sm">
+                                    <option value="Pending" selected="@(req.Status == "Pending")">Pending</option>
+                                    <option value="Approved" selected="@(req.Status == "Approved")">Approved</option>
+                                    <option value="Rejected" selected="@(req.Status == "Rejected")">Rejected</option>
+                                </select>
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

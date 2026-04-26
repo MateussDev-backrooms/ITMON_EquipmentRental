@@ -1,0 +1,84 @@
+﻿@model EquipmentRentalApp.Data.Models.DTOs.CreateRentalRequestDto
+@{
+    ViewData["Title"] = "Create Rental Request";
+    var equipmentList = ViewBag.EquipmentList as List<Equipment>;
+}
+<h2>Create Rental Request</h2>
+<hr />
+
+<form asp-action="Create" method="post" id="requestForm">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label asp-for="StartDate" class="form-label"></label>
+                <input asp-for="StartDate" type="date" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label asp-for="EndDate" class="form-label"></label>
+                <input asp-for="EndDate" type="date" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Comment" class="form-label">Comment / Purpose</label>
+                <textarea asp-for="Comment" class="form-control" rows="3"></textarea>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Equipment items</label>
+            <div id="itemsContainer">
+                <div class="item-row input-group mb-2">
+                    <select name="Items[0].EquipmentId" class="form-select" required>
+                        <option value="">-- Select equipment --</option>
+                        @foreach (var eq in equipmentList)
+                        {
+                            <option value="@eq.Id">@eq.Name (available: @eq.AvailableQuantity)</option>
+                        }
+                    </select>
+                    <input type="number" name="Items[0].Quantity" class="form-control" placeholder="Qty" min="1" required />
+                    <button type="button" class="btn btn-outline-danger remove-item" disabled>✖</button>
+                </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary mt-2" id="addItemBtn">+ Add another item</button>
+        </div>
+    </div>
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Submit Request</button>
+        <a href="/Rental/MyRequests" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        let itemIndex = 1;
+        const container = document.getElementById('itemsContainer');
+        const addBtn = document.getElementById('addItemBtn');
+
+        function addItemRow() {
+            const div = document.createElement('div');
+            div.className = 'item-row input-group mb-2';
+            div.innerHTML = `
+                <select name="Items[${itemIndex}].EquipmentId" class="form-select" required>
+                    <option value="">-- Select equipment --</option>
+                    @foreach (var eq in equipmentList)
+                    {
+                            <option value="@eq.Id">@eq.Name (available: @eq.AvailableQuantity)</option>
+                    }
+                </select>
+                <input type="number" name="Items[${itemIndex}].Quantity" class="form-control" placeholder="Qty" min="1" required />
+                <button type="button" class="btn btn-outline-danger remove-item">✖</button>
+            `;
+            container.appendChild(div);
+            itemIndex++;
+            attachRemoveEvents();
+        }
+
+        function attachRemoveEvents() {
+            document.querySelectorAll('.remove-item').forEach(btn => {
+                btn.disabled = false;
+                btn.onclick = function() { this.closest('.item-row').remove(); };
+            });
+        }
+
+        addBtn.addEventListener('click', addItemRow);
+        attachRemoveEvents();
+    </script>
+}
